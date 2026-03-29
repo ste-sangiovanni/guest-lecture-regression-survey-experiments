@@ -1,0 +1,550 @@
+\documentclass[9pt, aspectratio=169]{beamer}
+
+\usetheme{Copenhagen}
+\usecolortheme{seahorse}
+\usefonttheme{serif}
+
+% Layout
+\setbeamerfont{frametitle}{size=\fontsize{14}{16}\selectfont}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{navigation symbols}{}
+
+% Encoding & packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{appendixnumberbeamer}
+\usetikzlibrary{positioning,tikzmark,calc}
+\usepackage{fontawesome5}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  urlcolor=cyan,
+  linkcolor=cyan,
+  citecolor=cyan
+}
+
+% Spacing
+\AtBeginEnvironment{itemize}{\setlength{\itemsep}{0.7em}\setlength{\parsep}{0.2em}}
+\AtBeginEnvironment{enumerate}{\setlength{\itemsep}{0.65em}\setlength{\parsep}{0.2em}}
+
+% Footline
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{%
+      \begin{beamercolorbox}[wd=.45\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+        \usebeamerfont{author in head/foot}\myshortauthor
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=.45\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+        \usebeamerfont{title in head/foot}\myshorttitle
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=.1\paperwidth,ht=2.25ex,dp=1ex,center]{date in head/foot}%
+        {\fontsize{6}{7.2}\selectfont \insertframenumber{}/\inserttotalframenumber}
+      \end{beamercolorbox}}%
+    \vskip0pt
+}
+
+\newcommand{\myshorttitle}{Survey experiments}
+\newcommand{\myshortauthor}{Stefano Sangiovanni}
+
+\begin{document}
+
+
+%------------------------------------------------
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north west,xshift=1.5cm,yshift=-0.55cm] at (current page.north west)
+            {\includegraphics[width=2.3cm]{images/bicocca_logo.png}};
+        \node[anchor=north east,xshift=-0.5cm,yshift=-0.35cm] at (current page.north east)
+            {\includegraphics[width=4cm]{images/logo_unimi.jpg}};
+    \end{tikzpicture}
+
+    \vspace{1.75cm}
+    \centering
+
+    {\LARGE \textbf{Survey experiments}} \par
+
+    \vspace{0.35cm}
+    {\large Un'introduzione alla logica, design e interpretazione}\par
+
+    \vspace{1.0cm}
+    {\large Stefano Sangiovanni}\par
+
+    \vspace{0.3cm}
+    {\small PhD candidate in Political Studies, Università degli Studi di Milano}\par
+
+    \vspace{0.45cm}
+    {\small Guest lecture nel corso di \textit{Public Policy} -- Università degli Studi di Milano-Bicocca}\par
+
+    \vspace{0.75cm}
+    {\small 30 marzo 2026}
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Roadmap della lezione}
+\begin{itemize}
+  \item Perché ci servono i survey experiment \vspace{0.2cm}
+  \item Treatment, control e randomizzazione \vspace{0.2cm}
+  \item Un esempio concreto \vspace{0.2cm}
+  \item Come si leggono i risultati \vspace{0.2cm}
+  \item Che cosa può andare storto \vspace{0.2cm}
+  \item Cosa dovete portarvi a casa \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+
+\begin{block}{Idea di fondo}
+Un survey experiment serve a capire se un cambiamento introdotto dal ricercatore produce anche un cambiamento nelle risposte dei partecipanti
+\end{block}
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Perché ci servono i survey experiment?}
+\begin{itemize}
+  \item Nella lezione sulla regressione abbiamo visto un problema centrale: correlazione tra due variabili non implica causalità \vspace{0.2cm}
+  \item Se due variabili si muovono insieme, non basta per dire che una causa l'altra \vspace{0.2cm}
+  \item I survey experiment servono proprio a fare un passo in più su questo problema \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.35cm}
+\begin{center}
+\Large
+Cambiare qualcosa in modo controllato\\
+e vedere se cambia anche la risposta
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cos'è un survey experiment?}
+\begin{itemize}
+  \item È un questionario in cui i rispondenti vengono assegnati casualmente a versioni diverse di una stessa domanda, di un testo o di una vignetta \vspace{0.2cm}
+    \item \textbf{Stimolo}: il contenuto che cambia tra le condizioni, per esempio una frase, un frame, una descrizione o un'informazione aggiuntiva \vspace{0.2cm}
+  \item Se i gruppi sono comparabili grazie alla randomizzazione, allora le differenze nelle risposte possono essere attribuite al trattamento \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{block}{Esempio molto semplice}
+A un gruppo descrivo una policy in modo neutro, a un altro aggiungo che aumenta la spesa pubblica, poi confronto il supporto alla misura
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Perché la randomizzazione è così importante?}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.50\textwidth}
+    \begin{itemize}
+      \item I partecipanti vengono assegnati a caso alle condizioni \vspace{0.2cm}
+      \item In media, i gruppi risultano comparabili prima del trattamento \vspace{0.2cm}
+      \item Se dopo il trattamento cambiano gli outcome, la spiegazione più credibile è il trattamento \vspace{0.2cm}
+    \end{itemize}
+
+  \column{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.95,transform shape]
+      \node[draw,rounded corners,minimum width=3.2cm,minimum height=0.8cm] (sample) at (0,1.8) {Campione};
+      \node[font=\small\bfseries] at (0,2.65) {Assegnazione casuale};
+
+      \node[draw,rounded corners,minimum width=2.7cm,minimum height=0.8cm] (control) at (-2.0,0) {Control};
+      \node[draw,rounded corners,minimum width=2.7cm,minimum height=0.8cm] (treat) at (2.0,0) {Treatment};
+
+      \draw[->,thick] (sample) -- (control);
+      \draw[->,thick] (sample) -- (treat);
+    \end{tikzpicture}
+\end{columns}
+
+\vspace{0.25cm}
+\begin{block}{Idea chiave}
+La randomizzazione non rende i gruppi identici in ogni dettaglio, ma li rende comparabili in media
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Concetti chiave: Treatment, Control e Outcome}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.32\textwidth}
+    \begin{block}{Treatment}
+      Il gruppo che riceve la versione modificata del messaggio
+    \end{block}
+
+  \column{0.32\textwidth}
+    \begin{block}{Control}
+      Il gruppo che vede la versione base o neutra
+    \end{block}
+
+  \column{0.32\textwidth}
+    \begin{block}{Outcome}
+      La risposta finale che vogliamo spiegare o misurare
+    \end{block}
+\end{columns}
+
+\vspace{0.25cm}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Gruppo & Testo letto & Outcome \\
+\midrule
+Control & versione base & supporto alla policy \\
+Treatment & versione modificata & supporto alla policy \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Un esempio di treatment testuale}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.48\textwidth}
+    \begin{block}{Versione A: control}
+    ``Il governo propone una nuova misura di sostegno economico per i disoccupati''
+    \end{block}
+
+    \vspace{0.2cm}
+
+    \begin{block}{Versione B: treatment}
+    ``Il governo propone una nuova misura di sostegno economico per i disoccupati che richiederà un aumento della spesa pubblica''
+    \end{block}
+
+  \column{0.48\textwidth}
+    \begin{itemize}
+      \item La policy è la stessa \vspace{0.2cm}
+      \item Cambia solo l'informazione aggiuntiva sui costi \vspace{0.2cm}
+      \item Outcome: favorevole o contrario alla misura? \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Qual è la variabile indipendente? Qual è la dipendente?}
+\begin{itemize}
+  \item La variabile \textbf{indipendente} è il trattamento: quale versione del messaggio vede il rispondente \vspace{0.2cm}
+  \item La variabile \textbf{dipendente} è l'outcome: il livello di supporto alla policy \vspace{0.2cm}
+  \item Nei survey experiment, la variabile indipendente è manipolata dal ricercatore \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{block}{Nel nostro esempio}
+\(X =\) versione del messaggio \hspace{0.8cm} \(Y =\) supporto alla policy
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come si costruisce un survey experiment}
+\begin{enumerate}
+  \item Definire una domanda di ricerca chiara \vspace{0.2cm}
+  \item Definire lo stimolo, scegliere treatment e control \vspace{0.2cm}
+  \item Randomizzare i partecipanti nelle condizioni \vspace{0.2cm}
+  \item Misurare l'outcome nello stesso modo per tutti \vspace{0.2cm}
+  \item Controllare attenzione, comprensione e qualità del dato \vspace{0.2cm}
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{block}{Idea pratica}
+Un buon survey experiment cambia poco ma cambia bene: idealmente poche differenze rilevanti tra le condizioni
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Una possibile struttura del questionario}
+\centering
+\begin{tikzpicture}[node distance=0.45cm,scale=0.9,transform shape]
+  \node[draw,rounded corners,minimum width=3.1cm,minimum height=0.72cm] (intro) {Introduzione e consenso};
+  \node[draw,rounded corners,below=of intro,minimum width=3.1cm,minimum height=0.72cm] (baseline) {Domande iniziali};
+  \node[draw,rounded corners,below=of baseline,minimum width=3.1cm,minimum height=0.72cm] (rand) {Randomizzazione};
+  \node[draw,rounded corners,below left=of rand,xshift=-0.85cm,minimum width=2.9cm,minimum height=0.72cm] (c) {Condizione control};
+  \node[draw,rounded corners,below right=of rand,xshift=0.85cm,minimum width=2.9cm,minimum height=0.72cm] (t) {Condizione treatment};
+  \node[draw,rounded corners,below=1.55cm of rand,minimum width=3.7cm,minimum height=0.72cm] (outcome) {Outcome comune a tutti};
+  \node[draw,rounded corners,below=of outcome,minimum width=3.1cm,minimum height=0.72cm] (end) {Debrief finale};
+  \draw[->,thick] (intro) -- (baseline);
+  \draw[->,thick] (baseline) -- (rand);
+  \draw[->,thick] (rand) -- (c);
+  \draw[->,thick] (rand) -- (t);
+  \draw[->,thick] (c) |- (outcome);
+  \draw[->,thick] (t) |- (outcome);
+  \draw[->,thick] (outcome) -- (end);
+\end{tikzpicture}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cosa vogliamo stimare?}
+\[
+ATE = \bar{Y}_{treatment} - \bar{Y}_{control}
+\]
+
+\begin{itemize}
+  \item L'\textbf{Average Treatment Effect} è la differenza media tra il gruppo treatment e il gruppo control \vspace{0.2cm}
+  \item In pratica: confrontiamo il supporto medio alla policy nei due gruppi \vspace{0.2cm}
+  \item Se il supporto cambia, quella differenza è il nostro effetto stimato \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{block}{Nel nostro esempio}
+Quanto cambia il supporto alla misura quando aggiungiamo il riferimento all'aumento della spesa pubblica?
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Un risultato ipotetico}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar,
+        width=\linewidth,
+        height=5.2cm,
+        ymin=0,ymax=80,
+        ylabel={\% favorevoli},
+        symbolic x coords={Control,Treatment},
+        xtick=data,
+        nodes near coords,
+        bar width=18pt
+      ]
+      \addplot coordinates {(Control,62) (Treatment,48)};
+      \end{axis}
+    \end{tikzpicture}
+
+  \column{0.40\textwidth}
+    \begin{itemize}
+      \item Control: 62\% favorevoli \vspace{0.2cm}
+      \item Treatment: 48\% favorevoli \vspace{0.2cm}
+      \item Effetto stimato: \(-14\) punti percentuali \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come si legge questo risultato?}
+\begin{block}{Interpretazione}
+Aggiungere l'informazione sull'aumento della spesa pubblica riduce il supporto alla policy di circa 14 punti percentuali
+\end{block}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item Il trattamento sembra avere un effetto negativo sul supporto \vspace{0.2cm}
+  \item Qui la logica causale è più forte che in un'analisi puramente osservazionale \vspace{0.2cm}
+  \item Ma anche un buon survey experiment non è automaticamente perfetto \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{La lettura più semplice: una differenza tra medie}
+\begin{itemize}
+  \item Nel gruppo control il supporto medio è \(62\%\) \vspace{0.2cm}
+  \item Nel gruppo treatment il supporto medio è \(48\%\) \vspace{0.2cm}
+  \item La differenza tra i due gruppi è quindi \(-14\) punti percentuali \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{center}
+\Large
+La logica di base è questa:\\[0.2cm]
+confrontare le risposte medie di gruppi assegnati casualmente
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Un survey experiment può essere analizzato anche con una regressione}
+\[
+Y = \beta_0 + \beta_1 Treatment + \epsilon
+\]
+
+\begin{itemize}
+  \item Se il treatment è una dummy 0/1, il coefficiente \(\beta_1\) coincide con la differenza media tra gruppi \vspace{0.2cm}
+  \item Quindi regressione e differenza tra medie qui raccontano la stessa logica \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{block}{Nel nostro esempio}
+\(Treatment = 1\) se il rispondente legge la versione con i costi\\
+\(Treatment = 0\) se legge la versione base
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Tipi comuni di survey experiment}
+\begin{itemize}
+  \item \textbf{Wording experiments}: cambia la formulazione linguistica di una domanda o di un item \vspace{0.3cm}
+  \item \textbf{Framing experiments}: cambia l'aspetto del tema che viene messo in evidenza \vspace{0.3cm}
+  \item \textbf{Vignette experiments}: cambia una breve storia o uno scenario \vspace{0.3cm}
+  \item \textbf{Conjoint experiments}: i rispondenti confrontano profili composti da attributi diversi \vspace{0.3cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Esempio reale di conjoint experiment (Sleiman, Melios e Dolan 2025)}
+\begin{itemize}
+  \item \textbf{Research question}: in che misura la partisanship funziona come scorciatoia sociale nelle scelte di dating online, rispetto ad altri tratti politici e non politici? \vspace{0.2cm}
+\end{itemize}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/conjoint_2.png}
+\end{figure}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Esempio reale di treatment testuale (Kane, Velez e Barabas 2023)}
+\begin{itemize}
+  \item \textbf{Research question}: come cambia il supporto a una policy quando al testo di base viene aggiunta un'informazione negativa sui suoi possibili costi economici? \vspace{0.2cm}
+\end{itemize}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.78\linewidth]{images/policy_vignette.png}
+\end{figure}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Un esempio di conjoint experiment}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\linewidth]{images/conjoint.png}
+    \end{figure}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Perché i survey experiment sono così utili?}
+\begin{itemize}
+  \item Perché ci permettono di introdurre una variazione controllata in un messaggio, in una vignetta o in un'informazione \vspace{0.2cm}
+  \item Perché, grazie alla randomizzazione, il confronto tra gruppi è più credibile \vspace{0.2cm}
+  \item Perché possiamo testare in modo relativamente semplice molte domande causali tipiche delle scienze sociali \vspace{0.2cm}
+  \item Perché sono flessibili e adattabili a contesti, temi e popolazioni diverse \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{block}{Idea chiave}
+Il loro punto di forza è che ci permettono di manipolare uno stimolo in modo controllato, restando dentro il contesto di un questionario
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cosa può andare storto?}
+\begin{itemize}
+  \item Il trattamento può essere troppo debole, poco realistico o poco chiaro \vspace{0.2cm}
+  \item I rispondenti possono leggere in fretta o non notare davvero la differenza tra le condizioni \vspace{0.2cm}
+  \item Il campione può non essere adatto alla domanda che vogliamo studiare \vspace{0.2cm}
+  \item L'effetto può dipendere molto dal contesto, dal momento o dal modo in cui è formulato il trattamento \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{block}{Da ricordare}
+Un risultato nullo non vuol dire automaticamente che non esista alcun effetto!
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Manipulation checks e attention checks}
+\begin{itemize}
+  \item Una \textbf{manipulation check} serve a capire se il trattamento è stato davvero percepito o compreso \vspace{0.2cm}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/manipulation.png}
+\end{figure}
+  
+  \item Un \textbf{attention check} serve a capire se il rispondente sta leggendo con attenzione \vspace{0.2cm}
+
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/attention.png}
+
+    \label{fig:placeholder}
+\end{figure}
+  \item Entrambi possono essere utili, ma non sostituiscono un buon disegno dell'esperimento \vspace{0.2cm}
+\end{itemize}
+
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Validità interna e validità esterna}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.48\textwidth}
+    \begin{block}{Validità interna}
+    Il trattamento spiega davvero la differenza osservata?
+    \end{block}
+
+  \column{0.48\textwidth}
+    \begin{block}{Validità esterna}
+    Il risultato vale anche fuori da questo survey e da questo campione?
+    \end{block}
+\end{columns}
+
+\vspace{0.4cm}
+\begin{itemize}
+  \item I survey experiment sono forti soprattutto sulla validità interna \vspace{0.2cm}
+  \item La validità esterna dipende di più da campione, contesto e realismo del trattamento \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Un cenno alle questioni etiche}
+\begin{itemize}
+  \item Il partecipante deve sapere che sta prendendo parte a una ricerca \vspace{0.2cm}
+  \item Alcuni trattamenti possono essere sensibili, ingannevoli o potenzialmente disturbanti \vspace{0.2cm}
+  \item Per questo la manipolazione deve essere proporzionata, giustificata e pensata con attenzione \vspace{0.2cm}
+  \item Quando necessario, è utile prevedere un debrief finale \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{center}
+\large
+Un buon esperimento non deve solo funzionare bene:\\[0.15cm]
+deve anche essere responsabile
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cosa dovete ricordarvi}
+\begin{center}
+\Large
+Un survey experiment non si limita a osservare una relazione\\[0.3cm]
+Cerca di identificare un effetto causale
+\end{center}
+
+\vspace{0.45cm}
+
+\begin{itemize}
+  \item Treatment e control devono differire solo per il trattamento \vspace{0.2cm}
+  \item La randomizzazione è il cuore del design \vspace{0.2cm}
+  \item Anche un buon esperimento ha limiti: attenzione, campione, contesto e generalizzabilità \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come leggere rapidamente un survey experiment}
+\begin{itemize}
+  \item Che cosa cambia davvero tra treatment e control? \vspace{0.35cm}
+  \item Qual è l'outcome che viene misurato? \vspace{0.35cm}
+  \item Il trattamento è abbastanza chiaro e realistico? \vspace{0.35cm}
+  \item Quanto possiamo fidarci che l'effetto dipenda davvero dal trattamento? \vspace{0.25cm}
+\end{itemize}
+
+\end{frame}
+
+%------------------------------------------------
+
+
+
+\begin{frame}[plain]
+\centering
+\vspace{1.6cm}
+
+{\LARGE \textbf{Dubbi? Domande?}} \\[0.9cm]
+
+\faGlobe\ \href{https://ste-sangiovanni.github.io}{www.ste-sangiovanni.github.io} \\[0.35cm]
+\faEnvelope\ \texttt{stefano.sangiovanni@unimi.it}
+\end{frame}
+
+
+\end{document}
+

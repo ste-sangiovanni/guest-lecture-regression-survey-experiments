@@ -1,0 +1,1001 @@
+\documentclass[9pt, aspectratio=169]{beamer}
+
+\usetheme{Copenhagen}
+\usecolortheme{seahorse}
+\usefonttheme{serif}
+
+% Layout
+\setbeamerfont{frametitle}{size=\fontsize{14}{16}\selectfont}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{navigation symbols}{}
+
+% Encoding & packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{appendixnumberbeamer}
+\usetikzlibrary{positioning,tikzmark,calc}
+\usepackage{fontawesome5}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  urlcolor=cyan,
+  linkcolor=cyan,
+  citecolor=cyan
+}
+
+% Spacing
+\AtBeginEnvironment{itemize}{\setlength{\itemsep}{0.7em}\setlength{\parsep}{0.2em}}
+\AtBeginEnvironment{enumerate}{\setlength{\itemsep}{0.65em}\setlength{\parsep}{0.2em}}
+
+% Footline
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{%
+      \begin{beamercolorbox}[wd=.45\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+        \usebeamerfont{author in head/foot}\myshortauthor
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=.45\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+        \usebeamerfont{title in head/foot}\myshorttitle
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=.1\paperwidth,ht=2.25ex,dp=1ex,center]{date in head/foot}%
+        {\fontsize{6}{7.2}\selectfont \insertframenumber{}/\inserttotalframenumber}
+      \end{beamercolorbox}}%
+    \vskip0pt
+}
+
+\newcommand{\myshorttitle}{La regressione lineare (OLS)}
+\newcommand{\myshortauthor}{Stefano Sangiovanni}
+
+\begin{document}
+
+
+%------------------------------------------------
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north west,xshift=1.5cm,yshift=-0.55cm] at (current page.north west)
+            {\includegraphics[width=2.3cm]{images/bicocca_logo.png}};
+        \node[anchor=north east,xshift=-0.5cm,yshift=-0.35cm] at (current page.north east)
+            {\includegraphics[width=4cm]{images/logo_unimi.jpg}};
+    \end{tikzpicture}
+
+    \vspace{1.75cm}
+    \centering
+
+    {\LARGE \textbf{La regressione lineare (OLS)}}\par
+
+    \vspace{0.35cm}
+    {\large Capire una regressione senza paura}\par
+
+    \vspace{1.0cm}
+    {\large Stefano Sangiovanni}\par
+
+    \vspace{0.3cm}
+    {\small PhD candidate in Political Studies, Università degli Studi di Milano}\par
+
+    \vspace{0.45cm}
+    {\small Guest lecture nel corso di \textit{Public Policy} -- Università degli Studi di Milano-Bicocca}\par
+
+    \vspace{0.75cm}
+    {\small 30 marzo 2026}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Chi sono? Perchè siamo qui?}
+\setcounter{framenumber}{1}
+\begin{itemize}
+\item \textbf{Stefano Sangiovanni}, PhD candidate in Political Studies, Università degli Studi di Milano \vspace{0.25cm}
+\item Mi occupo di partiti politici, comportamento elettorale e scandali politici \vspace{0.25cm}
+\item Lavoro soprattutto con metodi quantitativi, esperimenti e metodi computazionali
+\end{itemize}
+
+\vspace{0.45cm}
+
+\begin{block}{Obiettivi di questa lezione}
+\begin{itemize}
+    \item Capire che cos'è una regressione lineare
+    \item Capire come si legge una tabella di regressione
+    \item Capire cosa possiamo, e cosa non possiamo, concludere da un modello lineare
+\end{itemize}
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Roadmap della lezione}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.50\textwidth}
+    \begin{itemize}
+      \item Perché usare un modello
+      \item Dallo scatterplot alla retta di regressione
+      \item Come leggere coefficienti, residui e tabelle
+      \item Perché servono i controlli
+      \item Cosa OLS non ci dice da sola
+    \end{itemize}
+
+  \column{0.50\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/itsfine.jpg}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Perché ci serve un modello?}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.50\textwidth}
+    \begin{itemize}
+      \item Nelle scienze sociali vediamo spesso variabili che sembrano muoversi insieme \vspace{0.2cm}
+      \item Ma non tutte le relazioni osservate sono davvero informative \vspace{0.2cm}
+      \item Alcune correlazioni sono spurie, casuali, o difficili da interpretare \vspace{0.2cm}
+      \item Un modello serve a riassumere un pattern in modo leggibile \vspace{0.2cm}
+    \end{itemize}
+
+  \column{0.50\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/spurious_1.png}
+\end{columns}
+
+\vspace{0.5cm}
+\begin{center}
+\textit{"All models are wrong, but some are useful."}\\
+\small George Box
+\end{center}
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Perché proprio la regressione lineare?}
+\begin{itemize}
+  \item Perché è un modo semplice per riassumere una relazione tra due variabili \vspace{0.2cm}
+  \item Perché ci aiuta a passare da molti punti dispersi a un pattern leggibile \vspace{0.2cm}
+  \item Perché ci permette di descrivere, in media, come cambia \(Y\) al variare di \(X\) \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.15cm}
+
+\textbf{In generale:}
+\begin{itemize}
+  \item la variabile \textbf{dipendente} (\(Y\)) è l'esito che vogliamo spiegare \vspace{0.2cm}
+  \item la variabile \textbf{indipendente} (\(X\)) è quella che usiamo per spiegare \vspace{0.2cm}
+\end{itemize}
+
+\textbf{Un esempio:}
+\begin{itemize}
+  \item \(Y =\) voto all'esame \vspace{0.2cm}
+  \item \(X =\) giorni di studio \vspace{0.2cm}
+\end{itemize}
+
+\begin{center}
+\Large
+Quando \(X\) cambia, anche \(Y\) tende a cambiare?
+\end{center}
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Il primo passo: guardare i dati}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=5.1cm,
+        xmin=0,xmax=12,
+        ymin=16,ymax=32,
+        xlabel={Giorni di studio},
+        ylabel={Voto all'esame},
+        axis lines=left,
+        xtick={0,4,8,12},
+        ytick={18,24,30}
+      ]
+        \addplot[only marks,mark=*,mark size=2pt] coordinates {
+          (1,18) (2,19) (3,22) (4,21) (5,23) (6,25) (7,27)
+          (8,26) (9,28) (10,29) (11,30)
+        };
+      \end{axis}
+    \end{tikzpicture}
+
+  \column{0.40\textwidth}
+    \begin{itemize}
+      \item Ogni punto rappresenta un caso \vspace{0.2cm}
+      \item Sull'asse orizzontale c'è \(X\): i giorni di studio \vspace{0.2cm}
+      \item Sull'asse verticale c'è \(Y\): il voto all'esame \vspace{0.2cm}
+    \item Prima del modello, guardiamo il pattern \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Tre relazioni possibili}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.33\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=4cm,
+        xmin=0,xmax=10,
+        ymin=0,ymax=10,
+        axis lines=left,
+        xtick=\empty, ytick=\empty,
+        xlabel={$X$}, ylabel={$Y$}
+      ]
+        \addplot[only marks,mark=*,mark size=1.9pt] coordinates {
+          (1,1.4) (2,2.2) (3,2.4) (4,4.1) (5,5.3) (6,5.2) (7,6.9) (8,7.7) (9,8.6)
+        };
+      \end{axis}
+    \end{tikzpicture}
+
+    \vspace{0.1cm}
+    {\small Relazione positiva}
+
+  \column{0.33\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=4cm,
+        xmin=0,xmax=10,
+        ymin=0,ymax=10,
+        axis lines=left,
+        xtick=\empty, ytick=\empty,
+        xlabel={$X$}, ylabel={$Y$}
+      ]
+        \addplot[only marks,mark=*,mark size=1.9pt] coordinates {
+          (1,8.8) (2,8.1) (3,7.2) (4,6.5) (5,5.5) (6,4.7) (7,3.3) (8,3.0) (9,1.5)
+        };
+      \end{axis}
+    \end{tikzpicture}
+
+    \vspace{0.1cm}
+    {\small Relazione negativa}
+
+  \column{0.33\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=4cm,
+        xmin=0,xmax=10,
+        ymin=0,ymax=10,
+        axis lines=left,
+        xtick=\empty, ytick=\empty,
+        xlabel={$X$}, ylabel={$Y$}
+      ]
+        \addplot[only marks,mark=*,mark size=1.9pt] coordinates {
+          (1,5.8) (2,2.1) (3,7.4) (4,5.2) (5,3.7) (6,8.0) (7,2.8) (8,6.2) (9,4.4)
+        };
+      \end{axis}
+    \end{tikzpicture}
+
+    \vspace{0.1cm}
+    {\small Nessun pattern chiaro}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Dai punti a una retta}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=5.1cm,
+        xmin=0,xmax=12,
+        ymin=16,ymax=32,
+        xlabel={Giorni di studio},
+        ylabel={Voto all'esame},
+        axis lines=left,
+        xtick={0,4,8,12},
+        ytick={18,24,30}
+      ]
+        \addplot[only marks,mark=*,mark size=2pt] coordinates {
+          (1,18) (2,19) (3,22) (4,21) (5,23) (6,25) (7,27)
+          (8,26) (9,28) (10,29) (11,30)
+        };
+        \addplot[domain=0:12,samples=2,very thick] {17 + 1.15*x};
+      \end{axis}
+    \end{tikzpicture}
+
+  \column{0.40\textwidth}
+    \begin{itemize}
+      \item I punti non stanno tutti sulla stessa linea \vspace{0.2cm}
+      \item La regressione li riassume con una retta \vspace{0.2cm}
+      \item La retta descrive l'andamento medio della relazione \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{La formula della regressione lineare}
+\[
+\widehat{Y} = \beta_0 + \beta_1 X
+\]
+
+\begin{itemize}
+  \item \(\widehat{Y}\) è il valore predetto dal modello \vspace{0.2cm}
+  \item \(\beta_0\) è l'intercetta, cioè il valore atteso di \(Y\) quando \(X=0\) \vspace{0.2cm}
+  \item \(\beta_1\) è il coefficiente di \(X\), cioè quanto cambia \(Y\) quando \(X\) aumenta di una unità \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.2cm}
+\begin{center}
+\large
+La regressione ci dice come cambia \(Y\) quando cambia \(X\)
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Un esempio numerico semplice}
+Supponiamo che il modello stimato sia:
+\[
+\widehat{Voto} = 18 + 1.1 \cdot Giorni\ di\ studio
+\]
+
+\begin{itemize}
+  \item se uno studente studia \(0\) giorni, il voto predetto è \(18\) \vspace{0.2cm}
+  \item se studia \(5\) giorni, il voto predetto è \(18 + 1.1 \cdot 5 = 23.5\) \vspace{0.2cm}
+  \item se studia \(10\) giorni, il voto predetto è \(18 + 1.1 \cdot 10 = 29\) \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.15cm}
+\begin{center}
+\large
+Parto da \(18\) e aggiungo \(1.1\) per ogni giorno in più di studio
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come si interpreta il coefficiente?}
+\begin{block}{Lettura del coefficiente}
+Un giorno in più di studio è associato, in media, a circa \(1.1\) punti in più nel voto
+\end{block}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item \textbf{Un giorno in più di studio}: questa è la variazione di \(X\) \vspace{0.2cm}
+  \item \textbf{1.1 punti in più nel voto}: questo è il cambiamento atteso di \(Y\) \vspace{0.2cm}
+  \item \textbf{Associato, in media}: questo ci ricorda che stiamo leggendo una relazione statistica, non una regola perfetta caso per caso \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Intercetta e coefficiente sul grafico}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=5cm,
+        xmin=0,xmax=10,
+        ymin=16,ymax=32,
+        xlabel={Giorni di studio},
+        ylabel={Voto predetto},
+        axis lines=left,
+        xtick={0,5,10},
+        ytick={18,24,30}
+      ]
+        \addplot[domain=0:10,samples=2,very thick] {18 + 1.1*x};
+        \addplot[only marks,mark=*,mark size=2.5pt] coordinates {(0,18) (5,23.5)};
+        \draw[dashed] (axis cs:5,18) -- (axis cs:5,23.5);
+      \end{axis}
+    \end{tikzpicture}
+
+  \column{0.40\textwidth}
+    \begin{itemize}
+      \item \textbf{Intercetta}: se \(X=0\), il modello predice \(Y=18\) \vspace{0.2cm}
+      \item \textbf{Coefficiente}: ogni giorno in più di studio è associato a circa \(+1.1\) punti \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Valore osservato, valore predetto, residuo}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.58\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=5cm,
+        xmin=0,xmax=12,
+        ymin=16,ymax=32,
+        xlabel={Giorni di studio},
+        ylabel={Voto},
+        axis lines=left,
+        xtick={0,4,8,12},
+        ytick={18,24,30}
+      ]
+        \addplot[domain=0:12,samples=2,very thick] {17 + 1.15*x};
+        \addplot[only marks,mark=*,mark size=2.2pt] coordinates {(6,28)};
+        \addplot[only marks,mark=*,mark size=2.2pt] coordinates {(6,23.9)};
+        \draw[very thick] (axis cs:6,23.9) -- (axis cs:6,28);
+      \end{axis}
+    \end{tikzpicture}
+
+  \column{0.38\textwidth}
+    \begin{itemize}
+      \item \textbf{Osservato}: il dato reale \vspace{0.2cm}
+      \item \textbf{Predetto}: il punto sulla retta \vspace{0.2cm}
+      \item \textbf{Residuo}: la distanza tra osservato e predetto \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Perché i punti non stanno tutti sulla retta?}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.50\textwidth}
+    \[
+    Y = \beta_0 + \beta_1 X + \epsilon
+    \]
+
+    \begin{itemize}
+      \item \(\epsilon\) rappresenta tutto ciò che il modello non cattura \vspace{0.2cm}
+      \item Nella realtà \(Y\) dipende quasi sempre da più di una sola cosa \vspace{0.2cm}
+      \item Per questo i punti non cadono tutti esattamente sulla retta \vspace{0.2cm}
+    \end{itemize}
+
+  \column{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=5cm,
+        xmin=0,xmax=12,
+        ymin=16,ymax=32,
+        xlabel={Giorni di studio},
+        ylabel={Voto},
+        axis lines=left,
+        xtick={0,4,8,12},
+        ytick={18,24,30}
+      ]
+        \addplot[domain=0:12,samples=2,very thick] {17 + 1.15*x};
+        \addplot[only marks,mark=*,mark size=2pt] coordinates {
+          (1,18) (2,20) (3,19) (4,23) (5,22) (6,26)
+          (7,24) (8,28) (9,27) (10,30)
+        };
+      \end{axis}
+    \end{tikzpicture}
+\end{columns}
+
+\vspace{0.2cm}
+\begin{block}{Esempio}
+Il voto non dipende solo dai giorni di studio, ma anche da abilità, metodo, stanchezza e distrazioni
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cosa fa OLS, in modo intuitivo}
+\begin{itemize}
+  \item OLS significa \textbf{Ordinary Least Squares} \vspace{0.2cm}
+  \item I punti non stanno tutti sulla retta, quindi un po' di errore ci sarà sempre \vspace{0.2cm}
+  \item OLS è il metodo di stima con cui troviamo, tra tutte le rette possibili, quella che nel complesso sbaglia meno \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{center}
+\Large
+Non la retta perfetta, ma la migliore possibile
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come si legge una tabella OLS}
+\[
+\widehat{\text{Voto}} = \beta_0 + \beta_1 \cdot \text{Giorni di studio}
+\]
+
+\small
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Modello 1 & \\
+\midrule
+Intercetta & 18.0$^{***}$ & (0.8) \\
+Giorni di studio & \alt<2>{\fcolorbox{red}{white}{1.1$^{***}$}}{1.1$^{***}$} & (0.2) \\
+\midrule
+\(R^2\) & 0.46 & \\
+N & 200 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+\vspace{0.25cm}
+
+\only<1>{
+\begin{itemize}
+  \item Ogni riga corrisponde a una variabile o a un'informazione sul modello \vspace{0.2cm}
+  \item Il numero principale è il coefficiente \vspace{0.2cm}
+  \item Tra parentesi troviamo di solito lo standard error \vspace{0.2cm}
+  \item In basso troviamo alcune informazioni sintetiche sul modello \vspace{0.2cm}
+\end{itemize}
+}
+
+\only<2>{
+\begin{itemize}
+  \item Questo è il coefficiente della variabile che ci interessa \vspace{0.2cm}
+  \item Qui ci dice come cambia il voto quando aumentano i giorni di studio \vspace{0.2cm}
+\end{itemize}
+}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come si interpreta il coefficiente in questo caso?}
+\begin{block}{Giorni di studio = 1.1}
+Un giorno in più di studio è associato, in media, a circa \(1.1\) punti in più nel voto
+\end{block}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item Il coefficiente dice quanto cambia \(Y\) quando \(X\) aumenta di una unità \vspace{0.2cm}
+  \item Non dice automaticamente che la relazione è causale \vspace{0.2cm}
+  \item Va letto nel contesto della domanda di ricerca e nelle unità di misura di \(X\) e \(Y\) \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cos'è lo standard error?}
+\[
+\widehat{\text{Voto}} = \beta_0 + \beta_1 \cdot \text{Giorni di studio}
+\]
+
+\small
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Modello 1 & \\
+\midrule
+Intercetta & 18.0$^{***}$ & (0.8) \\
+Giorni di studio & 1.1$^{***}$ & \alt<2>{\fcolorbox{red}{white}{(0.2)}}{(0.2)} \\
+\midrule
+\(R^2\) & 0.46 & \\
+N & 200 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+\vspace{0.25cm}
+
+\only<1>{
+\begin{itemize}
+  \item Accanto al coefficiente troviamo spesso un numero tra parentesi \vspace{0.2cm}
+  \item Questo numero è lo standard error \vspace{0.2cm}
+\end{itemize}
+}
+
+\only<2>{
+\begin{itemize}
+  \item Lo standard error ci dice quanto è precisa la stima del coefficiente \vspace{0.2cm}
+  \item Più è piccolo, più la stima è precisa \vspace{0.2cm}
+\end{itemize}
+}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cosa vogliono dire gli asterischi?}
+\[
+\widehat{\text{Voto}} = \beta_0 + \beta_1 \cdot \text{Giorni di studio}
+\]
+
+\small
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Modello 1 & \\
+\midrule
+Intercetta & 18.0\alt<2>{\fcolorbox{red}{white}{$^{***}$}}{$^{***}$} & (0.8) \\
+Giorni di studio & 1.1\alt<2>{\fcolorbox{red}{white}{$^{***}$}}{$^{***}$} & (0.2) \\
+\midrule
+\(R^2\) & 0.46 & \\
+N & 200 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+\vspace{0.25cm}
+
+\only<1>{
+\begin{itemize}
+  \item Nelle tabelle OLS vediamo spesso uno, due o tre asterischi accanto ai coefficienti \vspace{0.2cm}
+  \item Quegli asterischi riassumono il p-value \vspace{0.2cm}
+\end{itemize}
+}
+
+\only<2>{
+\begin{itemize}
+  \item Immaginiamo per un attimo che il vero coefficiente sia zero \vspace{0.2cm}
+  \item Il p-value ci dice quanto sarebbe insolito osservare un risultato come questo in quel caso \vspace{0.2cm}
+  \item Più il p-value è piccolo, meno è plausibile che il risultato osservato dipenda solo dal caso \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.15cm}
+\begin{block}{Lettura pratica (convenzionale) degli asterischi}
+\(^{*} p<0.05\) \hspace{0.4cm} \(^{**} p<0.01\) \hspace{0.4cm} \(^{***} p<0.001\)
+\end{block}
+}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{\(R^2\) e \(N\)}
+\[
+\widehat{\text{Voto}} = \beta_0 + \beta_1 \cdot \text{Giorni di studio}
+\]
+
+\small
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Modello 1 & \\
+\midrule
+Intercetta & 18.0$^{***}$ & (0.8) \\
+Giorni di studio & 1.1$^{***}$ & (0.2) \\
+\midrule
+\(R^2\) & \alt<2>{\fcolorbox{red}{white}{0.46}}{0.46} & \\
+N & \alt<3>{\fcolorbox{red}{white}{200}}{200} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+\vspace{0.25cm}
+
+\only<1>{
+\begin{itemize}
+  \item In basso troviamo spesso alcune informazioni sintetiche sul modello \vspace{0.2cm}
+  \item Le due più comuni sono \(R^2\) e \(N\) \vspace{0.2cm}
+\end{itemize}
+}
+
+\only<2>{
+\begin{itemize}
+  \item \(R^2\) indica quanta variabilità di \(Y\) è riassunta dal modello \vspace{0.2cm}
+  \item Più è alto, più il modello segue i dati \vspace{0.2cm}
+  \item Ma da solo non ci dice se il modello è teoricamente buono o causale \vspace{0.2cm}
+\end{itemize}
+}
+
+\only<3>{
+\begin{itemize}
+  \item \(N\) indica quante osservazioni sono state usate per stimare il modello \vspace{0.2cm}
+  \item Sapere quanti casi abbiamo è importante per capire su quanta informazione stiamo lavorando \vspace{0.2cm}
+\end{itemize}
+}
+\end{frame}
+
+%------------------------------
+
+%------------------------------------------------
+\begin{frame}{Perché passare alla regressione multivariata?}
+\begin{itemize}
+  \item Fin qui abbiamo guardato un modello con una sola variabile esplicativa \vspace{0.2cm}
+  \item Ma nella realtà il voto non dipende quasi mai da una sola cosa \vspace{0.2cm}
+  \item Aggiungere altre variabili serve a confrontare casi più simili \vspace{0.2cm}
+  \item La formula chiave è: \textbf{tenere costanti} le altre variabili \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\[
+\widehat{Y} = \beta_0 + \beta_1 X_1 + \beta_2 X_2
+\]
+
+\vspace{0.15cm}
+\begin{center}
+\large
+Esempio: voto = giorni di studio + copiato
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Che cosa vuol dire ``tenere costanti''?}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Studente & Giorni di studio & Ha copiato & Voto \\
+\midrule
+A & 4 & No & 21 \\
+B & 8 & No & 26 \\
+C & 4 & Sì & 28 \\
+D & 8 & Sì & 30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item Confronto A con B: cambia il numero di giorni, copiare resta uguale \vspace{0.2cm}
+  \item Confronto C con D: stessa logica \vspace{0.2cm}
+  \item Questa è l'idea intuitiva dietro il coefficiente in regressione multivariata \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Due modelli, due letture diverse}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Modello 1 & Modello 2 \\
+\midrule
+Giorni di studio & 0.6$^{**}$ & 1.9$^{***}$ \\
+Ha copiato &  & 6.5$^{***}$ \\
+\midrule
+\(R^2\) & 0.18 & 0.49 \\
+N & 200 & 200 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item Nel primo modello guardiamo solo i giorni di studio \vspace{0.2cm}
+  \item Nel secondo aggiungiamo una variabile importante \vspace{0.2cm}
+  \item Il coefficiente dei giorni cambia molto \vspace{0.2cm}
+  \item Questo ci ricorda che i coefficienti dipendono anche da cosa controlliamo \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Variabili dummy}
+\begin{itemize}
+  \item Una \textbf{dummy} è una variabile che prende solo due valori: 0 oppure 1 \vspace{0.2cm}
+  \item Nel nostro esempio: 0 = non ha copiato, 1 = ha copiato \vspace{0.2cm}
+  \item Il coefficiente della dummy indica la differenza media tra i due gruppi \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.25cm}
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Studente & Ha copiato \\
+\midrule
+A & 0 \\
+B & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Come si legge una dummy in regressione?}
+\begin{block}{Se il coefficiente di ``ha copiato'' è 6.5}
+A parità delle altre variabili incluse nel modello, chi ha copiato ha in media un voto più alto di 6.5 punti rispetto a chi non ha copiato
+\end{block}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item Qui la differenza è tra due gruppi \vspace{0.2cm}
+  \item Quindi il coefficiente non è una pendenza continua come per i giorni di studio \vspace{0.2cm}
+  \item È una differenza media tra categoria 1 e categoria 0 \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Categoria di riferimento}
+Supponiamo di avere una variabile con tre categorie: \textbf{studio basso, medio, alto}
+
+\vspace{0.25cm}
+\begin{itemize}
+  \item In regressione non possiamo inserire tutte e tre le categorie insieme \vspace{0.2cm}
+  \item Una categoria resta fuori e diventa il \textbf{riferimento} \vspace{0.2cm}
+  \item Se il riferimento è \textbf{studio basso}, allora \vspace{0.2cm}
+  \begin{itemize}
+    \item il coefficiente di \textbf{studio medio} dice la differenza tra medio e basso \vspace{0.2cm}
+    \item il coefficiente di \textbf{studio alto} dice la differenza tra alto e basso \vspace{0.2cm}
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.15cm}
+\begin{block}{Idea chiave}
+Le dummy si leggono sempre come differenze rispetto a una categoria base
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Quando nasce l'omitted variable bias?}
+Una variabile omessa è problematica soprattutto se:
+
+\begin{enumerate}
+  \item influenza davvero \(Y\) \vspace{0.2cm}
+  \item è anche collegata a \(X\) \vspace{0.2cm}
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{block}{Nel nostro esempio}
+Se il copiare influenza il voto ed è anche collegato ai giorni di studio, allora il coefficiente dei giorni rischia di assorbire anche una parte dell'effetto del copiare
+\end{block}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Omitted variable bias: l'intuizione}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.48\textwidth}
+    \textbf{Modello incompleto}
+
+    \vspace{0.15cm}
+    voto = giorni di studio
+
+    \vspace{0.2cm}
+    \begin{itemize}
+      \item coefficiente stimato: \(0.6\) \vspace{0.2cm}
+      \item sembra che studiare conti poco \vspace{0.2cm}
+    \end{itemize}
+
+  \column{0.48\textwidth}
+    \textbf{Modello con controllo}
+
+    \vspace{0.15cm}
+    voto = giorni di studio + copiato
+
+    \vspace{0.2cm}
+    \begin{itemize}
+      \item coefficiente stimato: \(1.9\) \vspace{0.2cm}
+      \item l'effetto dei giorni diventa più plausibile \vspace{0.2cm}
+    \end{itemize}
+\end{columns}
+
+\vspace{0.25cm}
+\begin{center}
+\large
+Se ometto una variabile importante, il coefficiente può essere distorto
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Correlazione non implica causalità}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.54\textwidth}
+    \begin{itemize}
+      \item Se due variabili si muovono insieme, non basta per dire che una causa l'altra \vspace{0.2cm}
+      \item Ci sono almeno tre possibilità \vspace{0.2cm}
+    \end{itemize}
+
+    \vspace{0.1cm}
+    \begin{enumerate}
+      \item \(X\) causa \(Y\) \vspace{0.2cm}
+      \item \(Y\) causa \(X\) \vspace{0.2cm}
+      \item una terza variabile influenza entrambe \vspace{0.2cm}
+    \end{enumerate}
+
+  \column{0.42\textwidth}
+    \centering
+    \begin{tikzpicture}[node distance=1cm]
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (x1) at (0,2.6) {\(X\)};
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (y1) at (3,2.6) {\(Y\)};
+      \draw[->,thick] (x1) -- (y1);
+
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (x2) at (0,1.3) {\(X\)};
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (y2) at (3,1.3) {\(Y\)};
+      \draw[->,thick] (y2) -- (x2);
+
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (z3) at (1.5,0) {\(Z\)};
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (x3) at (0,-1.3) {\(X\)};
+      \node[draw,rounded corners,minimum width=1.3cm,minimum height=0.8cm] (y3) at (3,-1.3) {\(Y\)};
+      \draw[->,thick] (z3) -- (x3);
+      \draw[->,thick] (z3) -- (y3);
+    \end{tikzpicture}
+\end{columns}
+
+\vspace{0.25cm}
+\begin{center}
+\large
+La regressione aiuta a organizzare l'evidenza\\
+ma non sostituisce il disegno di ricerca
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Errori di interpretazione molto comuni}
+\begin{columns}[T,totalwidth=\textwidth]
+  \column{0.48\textwidth}
+    \begin{itemize}
+      \item Leggere una tabella senza sapere qual è la variabile dipendente \vspace{0.3cm}
+      \item Confondere associazione e causalità \vspace{0.3cm}
+      \item Ignorare le unità di misura del coefficiente \vspace{0.3cm}
+    \end{itemize}
+
+  \column{0.48\textwidth}
+    \begin{itemize}
+      \item Dimenticare che in multivariata l'interpretazione è "a parità delle altre variabili incluse" \vspace{0.3cm}
+      \item Trattare \(R^2\) come giudice finale della bontà del modello \vspace{0.3cm}
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Cosa dovete ricordarvi}
+\begin{center}
+\Large
+Una regressione non è una macchina della verità\\[0.3cm]
+È uno strumento per leggere relazioni nei dati in modo ordinato
+\end{center}
+
+\vspace{0.45cm}
+
+\begin{itemize}
+  \item Il coefficiente ci dice come cambia in media \(Y\) quando cambia \(X\) \vspace{0.2cm}
+  \item Una relazione stimata bene non è ancora, da sola, una relazione causale \vspace{0.2cm}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Tre domande da farsi sempre davanti a una regressione}
+\begin{enumerate}
+  \item Qual è la variabile dipendente? \vspace{0.25cm}
+  \item Come si interpreta il coefficiente nelle unità di misura di \(X\) e \(Y\)? \vspace{0.25cm}
+  \item Quali variabili potrebbero mancare e cambiare la lettura del risultato? \vspace{0.25cm}
+\end{enumerate}
+
+\vspace{0.35cm}
+\begin{center}
+\Large
+Se sapete farvi queste tre domande, sapete già leggere una regressione molto meglio della maggior parte delle persone
+\end{center}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Risorse extra}
+\begin{itemize}
+    \item \textbf{\href{https://seeing-theory.brown.edu/regression-analysis/index.html}{Seeing Theory -- Regression Analysis}} \\
+    Strumento interattivo per visualizzare OLS, residui e retta di regressione \vspace{0.3cm}
+
+    \item \textbf{\href{https://www.openintro.org/book/os/}{OpenIntro Statistics}} \\
+    Libro gratuito con capitoli introduttivi sulla regressione lineare \vspace{0.3cm}
+
+    \item \textbf{\href{https://www.youtube.com/playlist?list=PLblh5JKOoLUIzaEkCLIUxQFjPIlapw8nU}{StatQuest -- Linear Regression and Linear Models}} \\
+    Playlist YouTube molto chiara per approfondire coefficiente, OLS e modelli lineari \vspace{0.3cm}
+
+    \item \textbf{\href{https://www.khanacademy.org/math/statistics-probability/describing-relationships-quantitative-data/introduction-to-trend-lines/a/linear-regression-review}{Khan Academy -- Linear Regression Review}} \\
+    Ripasso semplice su retta di regressione, slope e intercetta \vspace{0.3cm}
+
+    \item \textbf{\href{https://www.khanacademy.org/math/ap-statistics/bivariate-data-ap/xfb5d8e68\%3Aresiduals/v/regression-residual-intro}{Khan Academy -- Residuals and Least-Squares Regression}} \\
+    Utile soprattutto per capire meglio residui e least squares
+\end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\vspace{1.6cm}
+
+{\LARGE \textbf{Dubbi? Domande?}} \\[0.9cm]
+
+\faGlobe\ \href{https://ste-sangiovanni.github.io}{www.ste-sangiovanni.github.io} \\[0.35cm]
+\faEnvelope\ \texttt{stefano.sangiovanni@unimi.it}
+\end{frame}
+
+
+\end{document}
+
+
+
+%------------------------------------------------
+
+\begin{frame}{Ora vediamo come tutto questo appare in una tabella}
+\begin{itemize}
+  \item Fin qui abbiamo visto la logica della regressione con grafici, rette e residui \vspace{0.2cm}
+  \item Nella pratica, però, i risultati compaiono molto spesso in una tabella \vspace{0.2cm}
+  \item Quindi il passo successivo è capire come si legge una tabella OLS \vspace{0.2cm}
+\end{itemize}
+
+\vspace{0.35cm}
+\begin{center}
+\Large
+La logica è la stessa di prima\\
+cambia solo il formato
+\end{center}
+\end{frame}

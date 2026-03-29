@@ -1,0 +1,26 @@
+{
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk_lecture",
+      "command": "latexmk",
+      "args": [
+        "-cd",
+        "-pdf",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-auxdir=%DIR%/../lecture_build",
+        "-outdir=%DIR%/../lecture_pdf",
+        "%DOC%"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (guest lecture)",
+      "tools": [
+        "latexmk_lecture"
+      ]
+    }
+  ]
+}
